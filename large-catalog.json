@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "slug": "phi4-mini-gguf",
+      "repo_id": "unsloth/Phi-4-mini-instruct-GGUF",
+      "revision": "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
+      "license": "mit",
+      "tier": "entry",
+      "business_use": "English language assistant alternative",
+      "base_model": {"repo_id": "microsoft/Phi-4-mini-instruct", "revision": "cfbefacb99257ffa30c83adab238a50856ac3083", "license": "mit"},
+      "files": ["README.md", "config.json", "Phi-4-mini-instruct-Q4_K_M.gguf"]
+    },
+    {
+      "slug": "qwen3-embedding-4b-gguf",
+      "repo_id": "Qwen/Qwen3-Embedding-4B-GGUF",
+      "revision": "f4602530db1d980e16da9d7d3a70294cf5c190be",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Higher quality multilingual semantic retrieval",
+      "base_model": {"repo_id": "Qwen/Qwen3-Embedding-4B", "revision": "5cf2132abc99cad020ac570b19d031efec650f2b", "license": "apache-2.0"},
+      "files": ["README.md", "Qwen3-Embedding-4B-Q4_K_M.gguf"]
+    },
+    {
+      "slug": "deepseek-r1-qwen3-8b-gguf",
+      "repo_id": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+      "revision": "eb48357c179d34dbf515983f798dfb8752a0f261",
+      "license": "mit",
+      "tier": "standard",
+      "business_use": "Reasoning and structured analysis",
+      "base_model": {"repo_id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B", "revision": "6e8885a6ff5c1dc5201574c8fd700323f23c25fa", "license": "mit"},
+      "foundation_model": {"repo_id": "Qwen/Qwen3-8B", "revision": "b968826d9c46dd6066d109eabc6255188de91218", "license": "apache-2.0"},
+      "files": ["README.md", "config.json", "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf"]
+    },
+    {
+      "slug": "qwen3-5-9b-gguf",
+      "repo_id": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Multilingual chat and image understanding",
+      "base_model": {"repo_id": "Qwen/Qwen3.5-9B", "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a", "license": "apache-2.0"},
+      "files": ["README.md", "Qwen3.5-9B-Q4_K_M.gguf", "mmproj-F16.gguf"]
+    },
+    {
+      "slug": "minicpm5-15b-a2-5b-gguf",
+      "repo_id": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "revision": "9f0e57b2c67d789c4d746ea10090653fa37886c9",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Chinese and English assistant at moderate inference cost",
+      "base_model": {"repo_id": "openbmb/MiniCPM5-15B-A2.5B", "revision": "7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6", "license": "apache-2.0"},
+      "files": ["README.md", "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"]
+    },
+    {
+      "slug": "qwen3-asr-1-7b",
+      "repo_id": "Qwen/Qwen3-ASR-1.7B",
+      "revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Higher capacity multilingual speech recognition",
+      "files": ["README.md", "chat_template.json", "config.json", "generation_config.json", "merges.txt", "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors", "model.safetensors.index.json", "preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "qwen3-tts-1-7b-voicedesign",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Speech voice design and multilingual narration",
+      "files": ["README.md", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "preprocessor_config.json", "speech_tokenizer/config.json", "speech_tokenizer/configuration.json", "speech_tokenizer/model.safetensors", "speech_tokenizer/preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "flux2-klein-4b-complete",
+      "repo_id": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "apache-2.0",
+      "tier": "premium",
+      "business_use": "Image generation and reference image editing",
+      "files": ["README.md", "LICENSE.md", "model_index.json", "scheduler/", "text_encoder/", "tokenizer/", "transformer/", "vae/"]
+    },
+    {
+      "slug": "qwen4-35b-a3b-gguf",
+      "repo_id": "ggml-org/Qwen4-35B-A3B-GGUF",
+      "revision": "a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11",
+      "license": "apache-2.0",
+      "tier": "premium",
+      "business_use": "Flagship multimodal assistant for complex tasks",
+      "base_model": {"repo_id": "Qwen/Qwen4-35B-A3B", "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8", "license": "apache-2.0"},
+      "files": ["README.md", "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf", "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf", "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf", "mmproj-Qwen4-35B-A3B-Q8_0.gguf"]
+    }
+  ]
+}

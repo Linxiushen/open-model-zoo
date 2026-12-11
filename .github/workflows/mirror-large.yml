@@ -1,0 +1,32 @@
+name: Mirror large model package
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Slug from large-catalog.json
+        required: true
+        type: string
+      tag:
+        description: GitHub Release tag
+        required: true
+        default: v0.2
+        type: string
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    concurrency:
+      group: mirror-large-${{ inputs.tag }}-${{ inputs.slug }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stream, verify, and upload one model part at a time
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL_SLUG: ${{ inputs.slug }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 scripts/mirror_large.py "$MODEL_SLUG" --repo "$GITHUB_REPOSITORY" --tag "$RELEASE_TAG"
