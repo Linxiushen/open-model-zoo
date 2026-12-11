@@ -178,6 +178,59 @@
       "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
       "license": "apache-2.0",
       "files": ["README.md", "config.json", "model.safetensors", "preprocessor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer.model", "tokenizer_config.json"]
+    },
+    {
+      "slug": "qwen2-5-coder-1-5b-gguf",
+      "name": "Qwen2.5-Coder-1.5B GGUF Q4_K_M",
+      "task": "Low-cost code completion and repair",
+      "tier": "entry",
+      "repo_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+      "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+      "license": "apache-2.0",
+      "base_model": {"repo_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct", "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a", "license": "apache-2.0"},
+      "files": ["README.md", "LICENSE", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"]
+    },
+    {
+      "slug": "granite4-micro-gguf",
+      "name": "Granite 4.0 H Micro GGUF Q4_K_M",
+      "task": "Compact enterprise assistant with tool calling",
+      "tier": "entry",
+      "repo_id": "ibm-granite/granite-4.0-h-micro-GGUF",
+      "revision": "4a3531463f3d8d2294ee6f629e2f691f15f8f5c3",
+      "license": "apache-2.0",
+      "base_model": {"repo_id": "ibm-granite/granite-4.0-h-micro", "revision": "d5f01a3ea75f088947be3aae039f4ad52837dfde", "license": "apache-2.0"},
+      "files": ["README.md", "granite-4.0-h-micro-Q4_K_M.gguf", "granite-4.0-h-micro-Q4_K_M.sig"]
+    },
+    {
+      "slug": "granite-docling-v2-500m",
+      "name": "Granite Docling v2 500M",
+      "task": "Fast document and page structure extraction",
+      "tier": "entry",
+      "repo_id": "ibm-granite/granite-docling-v2-500m",
+      "revision": "5c755096c2bda47ca448794fb842f758dd959a58",
+      "license": "apache-2.0",
+      "files": ["README.md", "chat_template.jinja", "config.json", "generation_config.json", "model.safetensors", "model.sig", "processor_config.json", "tokenizer.json", "tokenizer_config.json"]
+    },
+    {
+      "slug": "depth-anything-v2-small",
+      "name": "Depth Anything V2 Small",
+      "task": "Single-image relative depth estimation",
+      "tier": "entry",
+      "repo_id": "depth-anything/Depth-Anything-V2-Small-hf",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+      "license": "apache-2.0",
+      "files": ["README.md", "config.json", "model.safetensors", "preprocessor_config.json"]
+    },
+    {
+      "slug": "qwen3guard-gen-0-6b",
+      "name": "Qwen3Guard Gen 0.6B",
+      "task": "Multilingual content and output safety classification",
+      "tier": "entry",
+      "repo_id": "Qwen/Qwen3Guard-Gen-0.6B",
+      "revision": "fada3b2f655b89601929198343c94cd2f64d93cc",
+      "license": "apache-2.0",
+      "base_model": {"repo_id": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "license": "apache-2.0"},
+      "files": ["README.md", "LICENSE", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
     }
   ]
 }
