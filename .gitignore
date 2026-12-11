@@ -1,0 +1,4 @@
+assets/
+staging/
+__pycache__/
+.DS_Store

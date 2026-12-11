@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "asset_limit_bytes": 2000000000,
+  "models": [
+    {
+      "slug": "minilm-l6-v2",
+      "name": "all-MiniLM-L6-v2",
+      "task": "English sentence embeddings",
+      "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "license": "apache-2.0",
+      "files": [
+        "README.md",
+        "1_Pooling/config.json",
+        "config.json",
+        "config_sentence_transformers.json",
+        "data_config.json",
+        "model.safetensors",
+        "modules.json",
+        "sentence_bert_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.txt"
+      ]
+    },
+    {
+      "slug": "qwen3-5-0-8b-gguf",
+      "name": "Qwen3.5-0.8B GGUF with vision projector",
+      "task": "Small multilingual image and text assistant",
+      "repo_id": "ggml-org/Qwen3.5-0.8B-GGUF",
+      "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+      "license": "apache-2.0",
+      "files": ["README.md", "Qwen3.5-0.8B-Q4_0.gguf", "mmproj-Qwen3.5-0.8B-Q8_0.gguf"]
+    },
+    {
+      "slug": "minicpm5-1b-gguf",
+      "name": "MiniCPM5-1B GGUF",
+      "task": "Small Chinese and English chat assistant",
+      "repo_id": "openbmb/MiniCPM5-1B-GGUF",
+      "revision": "5385560dd3e232bcc3577fd9442c332cad2facbd",
+      "license": "apache-2.0",
+      "files": ["README.md", "README-cn.md", "MiniCPM5-1B-Q4_K_M.gguf"]
+    },
+    {
+      "slug": "kokoro-82m-mlx",
+      "name": "Kokoro-82M MLX",
+      "task": "Multilingual text to speech with preset voices",
+      "repo_id": "mlx-community/Kokoro-82M-bf16",
+      "revision": "a71e4d38b236d968966a2002c4c895dbd12b1c3c",
+      "license": "apache-2.0",
+      "files": ["README.md", "VOICES.md", "config.json", "kokoro-v1_0.safetensors", "voices/"]
+    },
+    {
+      "slug": "whisper-tiny",
+      "name": "Whisper Tiny",
+      "task": "Multilingual speech recognition",
+      "repo_id": "openai/whisper-tiny",
+      "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+      "license": "apache-2.0",
+      "files": ["README.md", "added_tokens.json", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "normalizer.json", "preprocessor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "smolvlm-256m",
+      "name": "SmolVLM-256M Instruct",
+      "task": "Small vision and language assistant",
+      "repo_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "license": "apache-2.0",
+      "files": ["README.md", "added_tokens.json", "chat_template.json", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "preprocessor_config.json", "processor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "birefnet",
+      "name": "BiRefNet",
+      "task": "Image background removal",
+      "repo_id": "ZhengPeng7/BiRefNet",
+      "revision": "e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4",
+      "license": "mit",
+      "files": ["README.md", "BiRefNet_config.py", "birefnet.py", "config.json", "handler.py", "model.safetensors", "requirements.txt"]
+    },
+    {
+      "slug": "qwen3-asr-0-6b-mlx",
+      "name": "Qwen3-ASR-0.6B MLX 8bit",
+      "task": "Multilingual automatic speech recognition",
+      "repo_id": "mlx-community/Qwen3-ASR-0.6B-8bit",
+      "revision": "89e96d92ba34aca20b3e29fb10cc284097d1219f",
+      "license": "apache-2.0",
+      "files": ["README.md", "chat_template.json", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "model.safetensors.index.json", "preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "qwen3-tts-0.6b",
+      "name": "Qwen3-TTS-12Hz-0.6B-Base MLX 8bit",
+      "task": "Cross-language voice cloning text to speech",
+      "repo_id": "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit",
+      "revision": "50f45ef0047cde7e84c2ef04326acb8ada2436a7",
+      "license": "apache-2.0",
+      "files": ["README.md", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "model.safetensors.index.json", "preprocessor_config.json", "speech_tokenizer/config.json", "speech_tokenizer/configuration.json", "speech_tokenizer/model.safetensors", "speech_tokenizer/preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
+    }
+  ]
+}
