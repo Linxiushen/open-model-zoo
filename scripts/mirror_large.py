@@ -33,6 +33,12 @@ SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
 REPO_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 TAG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 LEGAL_RE = re.compile(r"(?:LICENSE|NOTICE)(?:[._-].*)?\Z", re.IGNORECASE)
+SUPPLEMENTAL_FILE_RE = re.compile(r"licenses/[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+GITHUB_LICENSE_RE = re.compile(
+    r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/blob/"
+    r"([0-9a-f]{40})/(LICENSE(?:[._-][A-Za-z0-9._-]+)?)\Z",
+    re.IGNORECASE,
+)
 
 
 def gh(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -134,6 +140,60 @@ def upstream_legal_documents(entry: dict, source: dict, origin: str) -> list[dic
     return documents
 
 
+def supplemental_license_spec(spec: dict) -> tuple[str, str, str, str]:
+    """Accept one local license and one immutable GitHub source, never arbitrary paths."""
+    if not isinstance(spec, dict) or set(spec) != {"file", "source_url"}:
+        raise ValueError("supplemental_license requires file and source_url")
+    filename, source_url = spec["file"], spec["source_url"]
+    if (not isinstance(filename, str) or not SUPPLEMENTAL_FILE_RE.fullmatch(filename)
+            or not isinstance(source_url, str)):
+        raise ValueError("invalid supplemental license file or source URL")
+    match = GITHUB_LICENSE_RE.fullmatch(source_url)
+    if not match:
+        raise ValueError("supplemental license source must be a pinned GitHub LICENSE URL")
+    basename = filename.removeprefix("licenses/")
+    output_name = basename if basename.upper().startswith("LICENSE") else f"LICENSE-{basename}"
+    if not LEGAL_RE.fullmatch(output_name):
+        raise ValueError("invalid supplemental license output name")
+    owner, repo, commit, source_file = match.groups()
+    raw_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{source_file}"
+    return filename, source_url, output_name, raw_url
+
+
+def supplemental_license_data(filename: str) -> bytes:
+    license_dir = ROOT / "licenses"
+    path = ROOT / filename
+    if (license_dir.is_symlink() or path.is_symlink() or not path.is_file()
+            or path.resolve().parent != license_dir.resolve()
+            or license_dir.resolve().parent != ROOT.resolve()):
+        raise ValueError("supplemental license must be a regular file in licenses/")
+    data = path.read_bytes()
+    if not 0 < len(data) <= 2_000_000:
+        raise ValueError("supplemental license has unexpected size")
+    if not valid_mit_text(data.decode("utf-8")):
+        raise ValueError("supplemental MIT license lacks copyright or grant text")
+    return data
+
+
+def valid_mit_text(text: str) -> bool:
+    lower = text.lower()
+    return "copyright" in lower and "permission is hereby granted" in lower
+
+
+def supplemental_license_document(spec: dict) -> dict:
+    filename, source_url, output_name, raw_url = supplemental_license_spec(spec)
+    data = supplemental_license_data(filename)
+    request = urllib.request.Request(raw_url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        source_data = response.read(2_000_001)
+    if (len(source_data) > 2_000_000
+            or hashlib.sha256(source_data).digest() != hashlib.sha256(data).digest()):
+        raise ValueError("supplemental license SHA-256 differs from pinned source")
+    return {"origin": "model_repository", "path": output_name,
+            "supplemental_file": filename, "source_url": source_url,
+            "sha256": hashlib.sha256(data).hexdigest(), "text": data.decode("utf-8")}
+
+
 def related_model_documents(entry: dict, field: str) -> tuple[list[dict], dict | None]:
     related = entry.get(field)
     if related is None:
@@ -154,6 +214,12 @@ def related_model_documents(entry: dict, field: str) -> tuple[list[dict], dict |
 
 def legal_and_base(entry: dict, source: dict) -> tuple[list[dict], dict | None, dict | None]:
     documents = upstream_legal_documents(entry, source, "model_repository")
+    supplemental = entry.get("supplemental_license")
+    if supplemental is not None:
+        if (entry["license"] != "mit" or source.get("cardData", {}).get("license") != "mit"
+                or any(doc["path"].upper().startswith("LICENSE") for doc in documents)):
+            raise ValueError("supplemental license requires a MIT model without upstream LICENSE")
+        documents.append(supplemental_license_document(supplemental))
     base_docs, base_info = related_model_documents(entry, "base_model")
     foundation_docs, foundation_info = related_model_documents(entry, "foundation_model")
     documents.extend(base_docs)

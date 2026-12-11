@@ -108,6 +108,89 @@
       "business_use": "Code assistant and agentic software development",
       "base_model": {"repo_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct", "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120", "license": "apache-2.0"},
       "files": ["README.md", "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf"]
+    },
+    {
+      "slug": "bge-m3",
+      "repo_id": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "license": "mit",
+      "tier": "standard",
+      "business_use": "Multilingual dense, sparse, and multi-vector retrieval",
+      "supplemental_license": {"file": "licenses/BGE-M3-MIT.txt", "source_url": "https://github.com/FlagOpen/FlagEmbedding/blob/897baa67c0ffddbfccf4e6776ff55310d67809d4/LICENSE"},
+      "files": ["README.md", "1_Pooling/config.json", "colbert_linear.pt", "config.json", "config_sentence_transformers.json", "modules.json", "pytorch_model.bin", "sentence_bert_config.json", "sentencepiece.bpe.model", "sparse_linear.pt", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"]
+    },
+    {
+      "slug": "bge-reranker-v2-m3",
+      "repo_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Multilingual search result reranking alternative",
+      "files": ["README.md", "config.json", "model.safetensors", "sentencepiece.bpe.model", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"]
+    },
+    {
+      "slug": "granite-docling-v2-2b",
+      "repo_id": "ibm-granite/granite-docling-v2-2b",
+      "revision": "1188de9c73d1944d15bbd03ea8691fffe9d1ac09",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Higher quality document structure extraction",
+      "files": ["README.md", "chat_template.jinja", "config.json", "generation_config.json", "model.safetensors", "model.sig", "processor_config.json", "tokenizer.json", "tokenizer_config.json"]
+    },
+    {
+      "slug": "qwen3-vl-embedding-2b",
+      "repo_id": "Qwen/Qwen3-VL-Embedding-2B",
+      "revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Unified text, image, screenshot, and video retrieval",
+      "files": ["README.md", "1_Pooling/config.json", "added_tokens.json", "chat_template.jinja", "config.json", "config_sentence_transformers.json", "merges.txt", "model.safetensors", "modules.json", "preprocessor_config.json", "scripts/qwen3_vl_embedding.py", "sentence_bert_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "video_preprocessor_config.json", "vocab.json"]
+    },
+    {
+      "slug": "qwen3-vl-reranker-2b",
+      "repo_id": "Qwen/Qwen3-VL-Reranker-2B",
+      "revision": "4bd860ac4f15ad1897a214615cccc700f8f71818",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Rerank multimodal search results",
+      "files": ["README.md", "1_LogitScore/config.json", "added_tokens.json", "additional_chat_templates/reranker.jinja", "chat_template.jinja", "config.json", "config_sentence_transformers.json", "generation_config.json", "merges.txt", "model.safetensors", "modules.json", "preprocessor_config.json", "scripts/qwen3_vl_reranker.py", "sentence_bert_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "video_preprocessor_config.json", "vocab.json"]
+    },
+    {
+      "slug": "z-image-turbo-int8-comfy",
+      "repo_id": "Comfy-Org/Z-Image-Turbo",
+      "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "license": "apache-2.0",
+      "tier": "premium",
+      "business_use": "Fast text-to-image production with ComfyUI",
+      "base_model": {"repo_id": "Tongyi-MAI/Z-Image-Turbo", "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6", "license": "apache-2.0"},
+      "files": ["README.md", "split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors", "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors", "split_files/vae/ae.safetensors"]
+    },
+    {
+      "slug": "fun-cosyvoice3-0-5b",
+      "repo_id": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+      "revision": "29e01c4e8d000f4bcd70751be16fa94bf3d85a18",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Multilingual speech and authorized voice cloning alternative",
+      "files": ["README.md", "config.json", "configuration.json", "cosyvoice3.yaml", "CosyVoice-BlankEN/config.json", "CosyVoice-BlankEN/generation_config.json", "CosyVoice-BlankEN/merges.txt", "CosyVoice-BlankEN/model.safetensors", "CosyVoice-BlankEN/tokenizer_config.json", "CosyVoice-BlankEN/vocab.json", "campplus.onnx", "flow.pt", "hift.pt", "llm.pt", "speech_tokenizer_v3.onnx"]
+    },
+    {
+      "slug": "wan2-2-ti2v-5b-diffusers",
+      "repo_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "revision": "b8fff7315c768468a5333511427288870b2e9635",
+      "license": "apache-2.0",
+      "tier": "premium",
+      "business_use": "Text and image to video production",
+      "files": ["README.md", "model_index.json", "scheduler/", "text_encoder/", "tokenizer/", "transformer/", "vae/"]
+    },
+    {
+      "slug": "madlad400-3b-mt",
+      "repo_id": "google/madlad400-3b-mt",
+      "revision": "fa184c675da0b5c9e1c8694fccd4e12e2d422094",
+      "license": "apache-2.0",
+      "tier": "standard",
+      "business_use": "Translation for hundreds of languages",
+      "files": ["README.md", "added_tokens.json", "config.json", "generation_config.json", "model.safetensors", "special_tokens_map.json", "spiece.model", "tokenizer.json", "tokenizer_config.json"]
     }
   ]
 }

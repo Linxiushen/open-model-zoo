@@ -14,7 +14,9 @@ import tempfile
 from build_asset import safe_path
 from mirror_large import (APACHE_TEXT_SHA256, MAX_PART_BYTES, READ_BYTES, SHA1_RE, SHA256_RE,
                           SLUG_RE, entry_for_slug, gh, manifest_name,
-                          part_name, release_assets, sha256_file)
+                          part_name, release_assets, sha256_file,
+                          supplemental_license_data, supplemental_license_spec,
+                          valid_mit_text)
 
 ASSET_RE = re.compile(r"[A-Za-z0-9._-]+\Z")
 
@@ -45,6 +47,7 @@ def validate_manifest(manifest: dict, entry: dict | None = None) -> list[dict]:
     legal = manifest.get("legal_documents")
     if not isinstance(legal, list) or not legal:
         raise ValueError("manifest must contain verified license text")
+    supplemental_docs = []
     for doc in legal:
         if not isinstance(doc, dict) or doc.get("origin") not in (
                 "model_repository", "base_model", "foundation_model",
@@ -56,6 +59,29 @@ def validate_manifest(manifest: dict, entry: dict | None = None) -> list[dict]:
                 or not SHA256_RE.fullmatch(digest)
                 or hashlib.sha256(content.encode("utf-8")).hexdigest() != digest):
             raise ValueError("legal document text or checksum is invalid")
+        if "supplemental_file" in doc or "source_url" in doc:
+            if doc["origin"] != "model_repository" or manifest.get("license") != "mit":
+                raise ValueError("supplemental license requires a MIT model repository")
+            filename, source_url, output_name, _ = supplemental_license_spec({
+                "file": doc.get("supplemental_file"), "source_url": doc.get("source_url")})
+            if name != output_name or not valid_mit_text(content):
+                raise ValueError("supplemental license path or copyright text is invalid")
+            supplemental_docs.append(doc)
+    if len(supplemental_docs) > 1:
+        raise ValueError("manifest has multiple supplemental licenses")
+    if entry:
+        expected = entry.get("supplemental_license")
+        if expected is None and supplemental_docs:
+            raise ValueError("manifest has an unlisted supplemental license")
+        if expected is not None:
+            filename, source_url, output_name, _ = supplemental_license_spec(expected)
+            if (len(supplemental_docs) != 1
+                    or supplemental_docs[0]["supplemental_file"] != filename
+                    or supplemental_docs[0]["source_url"] != source_url
+                    or supplemental_docs[0]["path"] != output_name
+                    or hashlib.sha256(supplemental_license_data(filename)).hexdigest()
+                    != supplemental_docs[0]["sha256"]):
+                raise ValueError("supplemental license differs from pinned catalog")
     if any(info and info.get("license") == "apache-2.0"
            for info in (manifest, actual_base, actual_foundation)):
         if not any(doc["origin"] == "standard_license" and doc["path"] == "Apache-2.0.txt"
@@ -119,6 +145,8 @@ def validate_manifest(manifest: dict, entry: dict | None = None) -> list[dict]:
             total += part_size
         if total != size:
             raise ValueError(f"part sizes do not reconstruct {name}")
+    if any(doc["path"] in seen_paths for doc in supplemental_docs):
+        raise ValueError("supplemental license would overwrite a model file")
     return files
 
 
@@ -212,7 +240,9 @@ def restore(manifest: dict, output: Path, *, repo: str | None = None,
                 temp_output.unlink(missing_ok=True)
         for doc in manifest["legal_documents"]:
             if doc["origin"] == "model_repository":
-                continue  # This exact upstream file was already restored above.
+                if "supplemental_file" in doc:
+                    write_text_atomically(safe_destination(root, doc["path"]), doc["text"])
+                continue  # Other model_repository legal files were restored above.
             subdir = {"base_model": "BASE-MODEL-LEGAL",
                       "foundation_model": "FOUNDATION-MODEL-LEGAL",
                       "standard_license": "LEGAL"}[doc["origin"]]
