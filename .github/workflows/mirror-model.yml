@@ -12,6 +12,11 @@ on:
         required: true
         default: v0.2
         type: string
+      replace_existing:
+        description: Replace an existing asset after packaging fixes
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   mirror:
@@ -29,4 +34,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: gh release upload "$RELEASE_TAG" assets/*.tar --repo "$GITHUB_REPOSITORY"
+          REPLACE_EXISTING: ${{ inputs.replace_existing }}
+        run: |
+          if [ "$REPLACE_EXISTING" = "true" ]; then
+            gh release upload "$RELEASE_TAG" assets/*.tar --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release upload "$RELEASE_TAG" assets/*.tar --repo "$GITHUB_REPOSITORY"
+          fi

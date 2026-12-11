@@ -77,8 +77,8 @@ def source_metadata(entry: dict) -> dict:
     if model.get("sha") != entry["revision"] or model.get("gated") not in (False, None):
         raise ValueError("source revision changed or model became gated")
     license_tag = model.get("cardData", {}).get("license")
-    if license_tag != entry["license"]:
-        raise ValueError(f"license mismatch: catalog={entry['license']}, HF={license_tag}")
+    if license_tag != entry.get("source_card_license", entry["license"]):
+        raise ValueError(f"license mismatch: catalog={entry.get('source_card_license', entry['license'])}, HF={license_tag}")
     return model
 
 
@@ -248,6 +248,15 @@ def build(entry: dict, limit: int) -> Path:
         raise ValueError(f"invalid slug {slug!r}")
     print(f"Building {slug} from {entry['repo_id']}@{entry['revision'][:12]}", flush=True)
     source = source_metadata(entry)
+    base_model = entry.get("base_model")
+    if base_model:
+        base_repo = urllib.parse.quote(base_model["repo_id"], safe="/")
+        base_info = request_json(
+            f"https://huggingface.co/api/models/{base_repo}/revision/{base_model['revision']}")
+        if (base_info.get("sha") != base_model["revision"]
+                or base_info.get("gated") not in (False, None)
+                or base_info.get("cardData", {}).get("license") != base_model["license"]):
+            raise ValueError(f"base model provenance mismatch for {slug}")
     siblings = {s["rfilename"]: s for s in source.get("siblings", [])}
     requested = []
     for pattern in entry["files"]:
@@ -260,27 +269,72 @@ def build(entry: dict, limit: int) -> Path:
         else:
             requested.append(pattern)
     requested = list(dict.fromkeys(requested))
-    for license_name in ("LICENSE", "LICENSE.txt", "LICENSE.md"):
-        if license_name in siblings and license_name not in requested:
-            requested.append(license_name)
+    for legal_name in ("LICENSE", "LICENSE.txt", "LICENSE.md", "NOTICE", "NOTICE.txt", "NOTICE.md"):
+        if legal_name in siblings and legal_name not in requested:
+            requested.append(legal_name)
     if "README.md" not in requested or "README.md" not in siblings:
         raise ValueError("official README.md is required in every asset")
     for name in requested:
         safe_path(name)
         if name not in siblings:
             raise ValueError(f"file missing at pinned source revision: {name}")
+    has_source_license = any(name in requested for name in ("LICENSE", "LICENSE.txt", "LICENSE.md"))
+    supplemental = None
+    supplemental_source = None
+    if not has_source_license:
+        if entry["license"] == "apache-2.0":
+            supplemental = ("LICENSE-APACHE-2.0.txt", ROOT / "licenses/Apache-2.0.txt")
+            supplemental_source = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        elif entry["license"] == "mit" and entry.get("supplemental_license_file"):
+            supplemental = ("LICENSE-MIT.txt", ROOT / safe_path(entry["supplemental_license_file"]))
+            supplemental_source = entry["supplemental_license_source"]
+        else:
+            raise ValueError(f"no bundled license text for {slug}")
+        if not supplemental[1].is_file():
+            raise FileNotFoundError(supplemental[1])
     estimated = sum(siblings[name].get("size", 0) for name in requested)
+    if supplemental:
+        estimated += supplemental[1].stat().st_size
+    additional_licenses = entry.get("additional_licenses", [])
+    additional_names = []
+    for item in additional_licenses:
+        archive_path = str(safe_path(item["archive_path"]))
+        source_path = ROOT / safe_path(item["file"])
+        if (archive_path in requested or archive_path in additional_names
+                or archive_path == "SOURCE.json" or not source_path.is_file()):
+            raise ValueError(f"invalid additional license for {slug}: {archive_path}")
+        additional_names.append(archive_path)
+        estimated += source_path.stat().st_size
     if estimated + len(requested) * 4096 + 65536 >= limit:
         raise ValueError(f"{slug}: estimated archive size exceeds {limit} bytes")
     stage = STAGING / slug
     stage.mkdir(parents=True, exist_ok=True)
     files = [ensure_file(entry, siblings[name], stage / safe_path(name)) for name in requested]
+    if supplemental:
+        name, source_path = supplemental
+        destination = stage / name
+        shutil.copyfile(source_path, destination)
+        files.append({"path": name, "size": destination.stat().st_size,
+                      "sha256": sha256(destination), "license_text_source": supplemental_source})
+    for item in additional_licenses:
+        name = str(safe_path(item["archive_path"]))
+        source_path = ROOT / safe_path(item["file"])
+        destination = stage / safe_path(name)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source_path, destination)
+        files.append({"path": name, "size": destination.stat().st_size,
+                      "sha256": sha256(destination), "license_text_source": item["source_url"]})
     manifest = {
         "source": "Hugging Face",
         "repo_id": entry["repo_id"],
         "revision": entry["revision"],
         "source_url": f"https://huggingface.co/{entry['repo_id']}/tree/{entry['revision']}",
+        "base_model": ({**base_model, "source_url": f"https://huggingface.co/{base_model['repo_id']}/tree/{base_model['revision']}"}
+                       if base_model else None),
         "license": entry["license"],
+        "source_card_license": entry.get("source_card_license", entry["license"]),
+        "license_file": next(f["path"] for f in files if f["path"] in
+                             ("LICENSE", "LICENSE.txt", "LICENSE.md", "LICENSE-APACHE-2.0.txt", "LICENSE-MIT.txt")),
         "packaged_at_utc": datetime.now(timezone.utc).isoformat(),
         "files": files,
         "note": "Independent mirror of selected upstream files; not an original model release.",
@@ -291,7 +345,7 @@ def build(entry: dict, limit: int) -> Path:
     output = ASSETS / f"{slug}-{entry['revision'][:12]}.tar"
     temp = output.with_suffix(".tar.part")
     with tarfile.open(temp, "w") as tar:
-        for name in requested + ["SOURCE.json"]:
+        for name in requested + ([supplemental[0]] if supplemental else []) + additional_names + ["SOURCE.json"]:
             path = stage / safe_path(name)
             tar.add(path, arcname=name, recursive=False)
     actual = temp.stat().st_size

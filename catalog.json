@@ -9,6 +9,8 @@
       "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
       "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
       "license": "apache-2.0",
+      "base_model": {"repo_id": "nreimers/MiniLM-L6-H384-uncased", "revision": "3276f0fac9d818781d7a1327b3ff818fc4e643c0", "license": "mit"},
+      "additional_licenses": [{"archive_path": "LICENSE-MINILM-BASE-MIT.txt", "file": "licenses/MiniLM-Base-MIT.txt", "source_url": "https://github.com/microsoft/unilm/blob/31c5b904ca1bf2afb4c234a6675c683a4e5fc7cd/LICENSE"}],
       "files": [
         "README.md",
         "1_Pooling/config.json",
@@ -31,6 +33,7 @@
       "repo_id": "ggml-org/Qwen3.5-0.8B-GGUF",
       "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
       "license": "apache-2.0",
+      "base_model": {"repo_id": "Qwen/Qwen3.5-0.8B", "revision": "2fc06364715b967f1860aea9cf38778875588b17", "license": "apache-2.0"},
       "files": ["README.md", "Qwen3.5-0.8B-Q4_0.gguf", "mmproj-Qwen3.5-0.8B-Q8_0.gguf"]
     },
     {
@@ -40,6 +43,7 @@
       "repo_id": "openbmb/MiniCPM5-1B-GGUF",
       "revision": "5385560dd3e232bcc3577fd9442c332cad2facbd",
       "license": "apache-2.0",
+      "base_model": {"repo_id": "openbmb/MiniCPM5-1B", "revision": "ac83f813ba7da263c51a9f3ec37c2072597e54af", "license": "apache-2.0"},
       "files": ["README.md", "README-cn.md", "MiniCPM5-1B-Q4_K_M.gguf"]
     },
     {
@@ -49,6 +53,7 @@
       "repo_id": "mlx-community/Kokoro-82M-bf16",
       "revision": "a71e4d38b236d968966a2002c4c895dbd12b1c3c",
       "license": "apache-2.0",
+      "base_model": {"repo_id": "hexgrad/Kokoro-82M", "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987", "license": "apache-2.0"},
       "files": ["README.md", "VOICES.md", "config.json", "kokoro-v1_0.safetensors", "voices/"]
     },
     {
@@ -57,7 +62,10 @@
       "task": "Multilingual speech recognition",
       "repo_id": "openai/whisper-tiny",
       "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
-      "license": "apache-2.0",
+      "license": "mit",
+      "source_card_license": "apache-2.0",
+      "supplemental_license_file": "licenses/Whisper-MIT.txt",
+      "supplemental_license_source": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE",
       "files": ["README.md", "added_tokens.json", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "normalizer.json", "preprocessor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
     },
     {
@@ -76,6 +84,8 @@
       "repo_id": "ZhengPeng7/BiRefNet",
       "revision": "e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4",
       "license": "mit",
+      "supplemental_license_file": "licenses/BiRefNet-MIT.txt",
+      "supplemental_license_source": "https://github.com/ZhengPeng7/BiRefNet/blob/7982911c8eaf343995f73bf7d73f48a9a0e4fef6/LICENSE",
       "files": ["README.md", "BiRefNet_config.py", "birefnet.py", "config.json", "handler.py", "model.safetensors", "requirements.txt"]
     },
     {
@@ -85,6 +95,7 @@
       "repo_id": "mlx-community/Qwen3-ASR-0.6B-8bit",
       "revision": "89e96d92ba34aca20b3e29fb10cc284097d1219f",
       "license": "apache-2.0",
+      "base_model": {"repo_id": "Qwen/Qwen3-ASR-0.6B", "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0", "license": "apache-2.0"},
       "files": ["README.md", "chat_template.json", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "model.safetensors.index.json", "preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
     },
     {
@@ -94,6 +105,7 @@
       "repo_id": "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit",
       "revision": "50f45ef0047cde7e84c2ef04326acb8ada2436a7",
       "license": "apache-2.0",
+      "base_model": {"repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-Base", "revision": "5d83992436eae1d760afd27aff78a71d676296fc", "license": "apache-2.0"},
       "files": ["README.md", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "model.safetensors.index.json", "preprocessor_config.json", "speech_tokenizer/config.json", "speech_tokenizer/configuration.json", "speech_tokenizer/model.safetensors", "speech_tokenizer/preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
     },
     {
@@ -135,6 +147,37 @@
       "revision": "5c711e69110b7a9759876fe2e1ad4d831ab7bdc8",
       "license": "apache-2.0",
       "files": ["README.md", "alignment_tokenizer/tokenizer.json", "alignment_tokenizer/tokenizer_config.json", "chat_template.jinja", "config.json", "fp8_scales.safetensors", "generation_config.json", "model.safetensors", "processor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"]
+    },
+    {
+      "slug": "qwen3-5-2b-gguf",
+      "name": "Qwen3.5-2B GGUF with vision projector",
+      "task": "Low-cost multilingual image and text assistant",
+      "tier": "entry",
+      "repo_id": "unsloth/Qwen3.5-2B-GGUF",
+      "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+      "license": "apache-2.0",
+      "base_model": {"repo_id": "Qwen/Qwen3.5-2B", "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc", "license": "apache-2.0"},
+      "files": ["README.md", "Qwen3.5-2B-Q4_K_M.gguf", "mmproj-F16.gguf"]
+    },
+    {
+      "slug": "sam2-1-small",
+      "name": "SAM 2.1 Small",
+      "task": "Image and video object segmentation",
+      "tier": "entry",
+      "repo_id": "facebook/sam2.1-hiera-small",
+      "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+      "license": "apache-2.0",
+      "files": ["README.md", "config.json", "model.safetensors", "preprocessor_config.json", "processor_config.json", "sam2.1_hiera_s.yaml", "video_preprocessor_config.json"]
+    },
+    {
+      "slug": "siglip2-base",
+      "name": "SigLIP2 Base Patch16-224",
+      "task": "Image and text embeddings for visual search",
+      "tier": "entry",
+      "repo_id": "google/siglip2-base-patch16-224",
+      "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+      "license": "apache-2.0",
+      "files": ["README.md", "config.json", "model.safetensors", "preprocessor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer.model", "tokenizer_config.json"]
     }
   ]
 }
