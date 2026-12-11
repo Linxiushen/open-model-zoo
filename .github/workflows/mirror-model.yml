@@ -1,0 +1,26 @@
+name: Mirror model package
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Catalog slug to package and upload to v0.1
+        required: true
+        type: string
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build verified archive from pinned Hugging Face revision
+        env:
+          MODEL_SLUG: ${{ inputs.slug }}
+        run: python3 scripts/build_asset.py "$MODEL_SLUG"
+      - name: Upload archive to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.1 assets/*.tar --repo "$GITHUB_REPOSITORY"
