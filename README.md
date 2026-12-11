@@ -1,6 +1,6 @@
 # Open Model Zoo
 
-A small, version-pinned collection of open model weights from Hugging Face for local experiments. Archives live in [GitHub Releases](https://github.com/Linxiushen/open-model-zoo/releases), while this Git repository holds the [catalog](catalog.json) and the [packaging script](scripts/build_asset.py). The Git clone itself is small; download only the models you want to try.
+A version-pinned collection of open model weights from Hugging Face for local experiments and future API or industry deployments. Model assets live in [GitHub Releases](https://github.com/Linxiushen/open-model-zoo/releases); the Git repository holds the [small-model catalog](catalog.json), [large-model catalog](large-catalog.json), packaging and restore scripts, and a [commercial reserve plan](商业模型储备规划.md). The Git clone itself is small; download only the models you want to try.
 
 Each archive preserves the selected upstream paths and includes the upstream `README.md`, the applicable full license text, any upstream `NOTICE`, and a `SOURCE.json` manifest with the exact commit, license, file sizes, and SHA-256 checksums. The builder checks each downloaded file against its upstream LFS SHA-256 or Git blob SHA-1 before packaging it. These are independent mirrors, not releases by the original model authors. Refer to each upstream model card for use conditions and runtime instructions.
 
@@ -49,3 +49,14 @@ python3 scripts/build_asset.py --all
 Archives are written to `assets/`; downloaded, verified source files are cached in `staging/`. Both directories are ignored by Git. Large files download in verified ranges and can resume after an interrupted run. Building all 16 single-archive packages requires roughly 14.9 GB for archives plus a similar staging cache, with additional temporary space during downloads. The script never uploads assets. All selected archives stay under GitHub's 2 GB per-asset limit.
 
 Only model files and upstream documentation from the pinned repositories are packaged. Personal voice samples and outputs from the local voice cloning experiment are not included.
+
+## Large model archives
+
+Models larger than GitHub's per-asset limit are published as verified parts. A model is complete only when its `*.manifest.json` appears in the [v0.2 Release](https://github.com/Linxiushen/open-model-zoo/releases/tag/v0.2). The manifest records all original file paths, source hashes, part hashes, upstream commits and license documents. The [large-model catalog](large-catalog.json) lists the selected quantizations and complete component sets.
+
+```sh
+python3 scripts/restore_large.py --slug phi4-mini-gguf \
+  --repo Linxiushen/open-model-zoo --tag v0.2 --output ./models/phi4-mini
+```
+
+Run `python3 scripts/audit_release.py` to compare every published asset and manifest with GitHub's reported SHA-256 values. The [commercial reserve plan](商业模型储备规划.md) explains the entry, standard and premium service tiers. Model weights are a starting point for deployment; runtime memory, throughput and solution quality must be measured on the intended workload.
