@@ -39,6 +39,15 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def git_blob_sha1(path: Path) -> str:
+    """Verify small non-LFS files against Hugging Face's Git blob ID."""
+    digest = hashlib.sha1(b"blob " + str(path.stat().st_size).encode() + b"\0")
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(8 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def safe_path(value: str) -> Path:
     path = Path(value)
     if not value or path.is_absolute() or ".." in path.parts or "\\" in value:
@@ -96,7 +105,7 @@ def download_small(url: str, destination: Path, size: int) -> None:
             time.sleep(2 ** attempt)
 
 
-def download_chunk(url: str, fd: int, start: int, end: int, total: int) -> None:
+def download_chunk(url: str, fd: int, start: int, end: int, total: int) -> tuple[int, int, str]:
     expected_length = end - start + 1
     last_error = None
     for attempt in range(TRIES):
@@ -122,7 +131,7 @@ def download_chunk(url: str, fd: int, start: int, end: int, total: int) -> None:
                     raise OSError("range write stopped")
                 offset += written
                 view = view[written:]
-            return
+            return start, end, hashlib.sha256(data).hexdigest()
         except (OSError, ValueError) as error:
             last_error = error
             if attempt == TRIES - 1:
@@ -131,58 +140,106 @@ def download_chunk(url: str, fd: int, start: int, end: int, total: int) -> None:
     raise RuntimeError(f"range download failed at bytes {start}-{end}: {type(last_error).__name__}")
 
 
-def download_large(url: str, destination: Path, size: int) -> None:
+def download_large(url: str, destination: Path, size: int, expected_sha: str) -> None:
+    """Download ranges and resume only chunks whose saved SHA-256 still matches."""
     temp = destination.with_name(destination.name + ".part")
-    fd = os.open(temp, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
+    checkpoint = destination.with_name(destination.name + ".part.chunks.json")
+    saved = {}
+    if temp.is_file() and temp.stat().st_size == size and checkpoint.is_file():
+        try:
+            state = json.loads(checkpoint.read_text())
+            if state.get("size") == size and state.get("source_sha256") == expected_sha:
+                saved = state.get("chunks", {})
+        except (OSError, ValueError):
+            pass
+    if not isinstance(saved, dict):
+        saved = {}
+    fd = os.open(temp, os.O_RDWR | os.O_CREAT, 0o600)
     try:
         os.ftruncate(fd, size)
+        valid = {}
+        ranges = [(start, min(start + CHUNK, size) - 1)
+                  for start in range(0, size, CHUNK)]
+        for start, end in ranges:
+            key = str(start)
+            record = saved.get(key)
+            if not isinstance(record, dict) or record.get("end") != end:
+                continue
+            length = end - start + 1
+            content = os.pread(fd, length, start)
+            if len(content) == length and hashlib.sha256(content).hexdigest() == record.get("sha256"):
+                valid[key] = record
+        if valid:
+            print(f"    resumed {sum(x['end'] - int(k) + 1 for k, x in valid.items()) / 1e6:.1f} MB of verified chunks", flush=True)
+
+        def save_checkpoint() -> None:
+            state = {"size": size, "source_sha256": expected_sha, "chunks": valid}
+            path = checkpoint.with_name(checkpoint.name + ".tmp")
+            path.write_text(json.dumps(state, separators=(",", ":")))
+            os.replace(path, checkpoint)
+
+        save_checkpoint()
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futures = [pool.submit(download_chunk, url, fd, start,
-                                   min(start + CHUNK, size) - 1, size)
-                       for start in range(0, size, CHUNK)]
+            futures = [pool.submit(download_chunk, url, fd, start, end, size)
+                       for start, end in ranges if str(start) not in valid]
             for future in as_completed(futures):
-                future.result()
+                start, end, chunk_sha = future.result()
+                valid[str(start)] = {"end": end, "sha256": chunk_sha}
+                save_checkpoint()
         os.fsync(fd)
     finally:
         os.close(fd)
+    if sha256(temp) != expected_sha:
+        raise ValueError(f"full SHA-256 mismatch: {destination.name}")
     os.replace(temp, destination)
+    checkpoint.unlink(missing_ok=True)
 
 
 def ensure_file(entry: dict, sibling: dict, target: Path) -> dict:
     name = sibling["rfilename"]
     size = sibling.get("size")
     expected_sha = (sibling.get("lfs") or {}).get("sha256")
+    expected_blob = sibling.get("blobId") if not expected_sha else None
     if not isinstance(size, int) or size < 0:
         raise ValueError(f"HF did not provide size for {name}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    if target.is_file() and target.stat().st_size == size:
-        actual_sha = sha256(target)
-        if expected_sha and actual_sha != expected_sha:
-            raise ValueError(f"cached file failed SHA-256: {name}")
-        return {"path": name, "size": size, "sha256": actual_sha,
-                "source_sha256": expected_sha}
+    def verified(path: Path) -> bool:
+        if not path.is_file() or path.stat().st_size != size:
+            return False
+        if expected_sha:
+            return sha256(path) == expected_sha
+        if expected_blob and re.fullmatch(r"[0-9a-f]{40}", expected_blob):
+            return git_blob_sha1(path) == expected_blob
+        raise ValueError(f"no upstream checksum for {name}")
+
+    if verified(target):
+        return {"path": name, "size": size, "sha256": sha256(target),
+                "source_sha256": expected_sha, "source_git_blob_sha1": expected_blob}
 
     # The existing local TTS checkpoint is reused only after checking size and
     # official LFS SHA-256. No private reference audio is touched.
-    if entry["slug"] == "qwen3-tts-0.6b" and expected_sha:
+    if entry["slug"] == "qwen3-tts-0-6b":
         local = TTS_LOCAL / safe_path(name)
-        if local.is_file() and local.stat().st_size == size and sha256(local) == expected_sha:
+        if verified(local):
             shutil.copyfile(local, target)
-            return {"path": name, "size": size, "sha256": expected_sha,
-                    "source_sha256": expected_sha, "reused_local_verified_copy": True}
+            return {"path": name, "size": size, "sha256": sha256(target),
+                    "source_sha256": expected_sha, "source_git_blob_sha1": expected_blob,
+                    "reused_local_verified_copy": True}
 
     url = resolve_url(entry, name)
     print(f"  fetching {name} ({size / 1e6:.1f} MB)", flush=True)
     if size >= LARGE_FILE:
-        download_large(url, target, size)
+        if not expected_sha:
+            raise ValueError(f"large file has no upstream SHA-256: {name}")
+        download_large(url, target, size, expected_sha)
     else:
         download_small(url, target, size)
     actual_sha = sha256(target)
-    if expected_sha and actual_sha != expected_sha:
+    if not verified(target):
         target.unlink()
-        raise ValueError(f"SHA-256 mismatch: {name}")
+        raise ValueError(f"upstream checksum mismatch: {name}")
     return {"path": name, "size": size, "sha256": actual_sha,
-            "source_sha256": expected_sha}
+            "source_sha256": expected_sha, "source_git_blob_sha1": expected_blob}
 
 
 def build(entry: dict, limit: int) -> Path:
@@ -192,7 +249,17 @@ def build(entry: dict, limit: int) -> Path:
     print(f"Building {slug} from {entry['repo_id']}@{entry['revision'][:12]}", flush=True)
     source = source_metadata(entry)
     siblings = {s["rfilename"]: s for s in source.get("siblings", [])}
-    requested = list(dict.fromkeys(entry["files"]))
+    requested = []
+    for pattern in entry["files"]:
+        safe_path(pattern)
+        if pattern.endswith("/"):
+            matches = sorted(name for name in siblings if name.startswith(pattern))
+            if not matches:
+                raise ValueError(f"no files under selected prefix: {pattern}")
+            requested.extend(matches)
+        else:
+            requested.append(pattern)
+    requested = list(dict.fromkeys(requested))
     for license_name in ("LICENSE", "LICENSE.txt", "LICENSE.md"):
         if license_name in siblings and license_name not in requested:
             requested.append(license_name)
