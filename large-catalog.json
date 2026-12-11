@@ -88,6 +88,26 @@
       "business_use": "Flagship multimodal assistant for complex tasks",
       "base_model": {"repo_id": "Qwen/Qwen4-35B-A3B", "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8", "license": "apache-2.0"},
       "files": ["README.md", "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf", "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf", "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf", "mmproj-Qwen4-35B-A3B-Q8_0.gguf"]
+    },
+    {
+      "slug": "gpt-oss-20b-gguf",
+      "repo_id": "ggml-org/gpt-oss-20b-GGUF",
+      "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+      "license": "apache-2.0",
+      "tier": "premium",
+      "business_use": "English-oriented general assistant and reasoning alternative",
+      "base_model": {"repo_id": "openai/gpt-oss-20b", "revision": "6cee5e81ee83917806bbde320786a8fb61efebee", "license": "apache-2.0"},
+      "files": ["README.md", "gpt-oss-20b-MXFP4.gguf"]
+    },
+    {
+      "slug": "qwen3-coder-30b-a3b-gguf",
+      "repo_id": "ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "revision": "ef85c7f175f00be8af4e1de0c14e59ce7e5d0db3",
+      "license": "apache-2.0",
+      "tier": "premium",
+      "business_use": "Code assistant and agentic software development",
+      "base_model": {"repo_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct", "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120", "license": "apache-2.0"},
+      "files": ["README.md", "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf"]
     }
   ]
 }
