@@ -95,6 +95,46 @@
       "revision": "50f45ef0047cde7e84c2ef04326acb8ada2436a7",
       "license": "apache-2.0",
       "files": ["README.md", "config.json", "generation_config.json", "merges.txt", "model.safetensors", "model.safetensors.index.json", "preprocessor_config.json", "speech_tokenizer/config.json", "speech_tokenizer/configuration.json", "speech_tokenizer/model.safetensors", "speech_tokenizer/preprocessor_config.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "qwen3-embedding-0-6b",
+      "name": "Qwen3-Embedding-0.6B",
+      "task": "Multilingual text embeddings for search and retrieval",
+      "tier": "entry",
+      "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "license": "apache-2.0",
+      "files": ["README.md", "1_Pooling/config.json", "config.json", "config_sentence_transformers.json", "generation_config.json", "merges.txt", "model.safetensors", "modules.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "qwen3-reranker-0-6b",
+      "name": "Qwen3-Reranker-0.6B",
+      "task": "Multilingual search result reranking",
+      "tier": "entry",
+      "repo_id": "Qwen/Qwen3-Reranker-0.6B",
+      "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "license": "apache-2.0",
+      "files": ["README.md", "1_LogitScore/config.json", "chat_template.jinja", "config.json", "config_sentence_transformers.json", "generation_config.json", "merges.txt", "model.safetensors", "modules.json", "sentence_bert_config.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"]
+    },
+    {
+      "slug": "paddleocr-vl-1-5",
+      "name": "PaddleOCR-VL-1.5",
+      "task": "Document OCR and layout understanding",
+      "tier": "standard",
+      "repo_id": "PaddlePaddle/PaddleOCR-VL-1.5",
+      "revision": "c58f4eb0888f3eef2be7a5e9b093476b27f4af51",
+      "license": "apache-2.0",
+      "files": ["README.md", "LICENSE", "added_tokens.json", "chat_template.jinja", "config.json", "configuration_paddleocr_vl.py", "generation_config.json", "image_processing_paddleocr_vl.py", "inference.yml", "model.safetensors", "modeling_paddleocr_vl.py", "preprocessor_config.json", "processing_paddleocr_vl.py", "processor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer.model", "tokenizer_config.json"]
+    },
+    {
+      "slug": "cohere-transcribe-2-nano",
+      "name": "Cohere Transcribe 2.0 Nano",
+      "task": "Multilingual automatic speech recognition",
+      "tier": "entry",
+      "repo_id": "CohereLabs/cohere-transcribe-2.0-nano",
+      "revision": "5c711e69110b7a9759876fe2e1ad4d831ab7bdc8",
+      "license": "apache-2.0",
+      "files": ["README.md", "alignment_tokenizer/tokenizer.json", "alignment_tokenizer/tokenizer_config.json", "chat_template.jinja", "config.json", "fp8_scales.safetensors", "generation_config.json", "model.safetensors", "processor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"]
     }
   ]
 }
